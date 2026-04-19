@@ -2,6 +2,9 @@
   "name": "muj-prvy-cloud-project",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node index.js"
   },

@@ -1,5 +1,5 @@
 const http = require('http');
-const { Firestore } = require('@google-cloud/firestore');
+const { Firestore, FieldValue } = require('@google-cloud/firestore');
 
 const db = new Firestore({ databaseId: 'my-database' });
 const col = db.collection('reminders');
@@ -155,6 +155,11 @@ function readBody(req) {
 async function handle(req, res) {
   const path = new URL(req.url, 'http://localhost').pathname;
 
+  if (path === '/healthz' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true }));
+  }
+
   if (path === '/' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     return res.end(HTML);
@@ -169,7 +174,11 @@ async function handle(req, res) {
 
   if (path === '/api/reminders' && req.method === 'POST') {
     const { text } = JSON.parse(await readBody(req));
-    const ref = await col.add({ text, done: false, createdAt: Date.now() });
+    if (typeof text !== 'string' || !text.trim()) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'text is required and must be a non-empty string' }));
+    }
+    const ref = await col.add({ text: text.trim(), done: false, createdAt: FieldValue.serverTimestamp() });
     res.writeHead(201, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ id: ref.id }));
   }
@@ -178,7 +187,11 @@ async function handle(req, res) {
 
   if (m && req.method === 'PATCH') {
     const data = JSON.parse(await readBody(req));
-    await col.doc(m[1]).update(data);
+    if (!('done' in data) || typeof data.done !== 'boolean') {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'only done field is allowed' }));
+    }
+    await col.doc(m[1]).update({ done: data.done });
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ ok: true }));
   }
@@ -197,7 +210,12 @@ http.createServer(async (req, res) => {
   try {
     await handle(req, res);
   } catch (err) {
-    console.error(err);
+    console.error(JSON.stringify({
+      severity: 'ERROR',
+      message: err.message,
+      stack: err.stack,
+      timestamp: new Date().toISOString()
+    }));
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: err.message }));
   }

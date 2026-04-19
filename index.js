@@ -10,7 +10,7 @@ const HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reminders</title>
+  <title>_Reminders_</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f093fb 0%, #f5576c 25%, #4facfe 50%, #43e97b 75%, #fa709a 100%); background-attachment: fixed; min-height: 100vh; color: #222; }
@@ -34,7 +34,7 @@ const HTML = `<!DOCTYPE html>
 </head>
 <body>
   <div class="container">
-    <h1>Reminders</h1>
+    <h1>_Reminders_</h1>
     <div id="error" class="error" style="display:none"></div>
     <form class="add-form" id="form">
       <input id="inp" type="text" placeholder="Add a reminder..." required autocomplete="off">
